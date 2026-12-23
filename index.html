@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Calorie Tracker</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap">
+<style>
+:root{--bg:#f5f6f1;--card:#fff;--ink:#1c2826;--mute:#6b7a76;--line:#dfe4de;--ok:#2f7a68;--over:#c4472b;--track:#e6eae4;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141b1a;--card:#1d2726;--ink:#eaf0ed;--mute:#93a39e;--line:#2c3a38;--ok:#4fb59e;--over:#ee7a5f;--track:#2a3634;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#141b1a;--card:#1d2726;--ink:#eaf0ed;--mute:#93a39e;--line:#2c3a38;--ok:#4fb59e;--over:#ee7a5f;--track:#2a3634;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.4}
+main{max-width:480px;margin:0 auto;padding:16px 16px 48px}
+.tabs{display:flex;background:var(--track);border-radius:12px;padding:3px;margin-bottom:16px}
+.tabs button{flex:1;border:0;background:none;color:var(--mute);font:600 15px inherit;font-family:inherit;padding:9px;border-radius:9px;cursor:pointer}
+.tabs button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.nav b{font-size:17px;font-weight:600}
+.nav button{border:1px solid var(--line);background:var(--card);color:var(--ink);width:40px;height:40px;border-radius:10px;font-size:20px;cursor:pointer}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px}
+.big{font-size:56px;font-weight:800;letter-spacing:-.03em;line-height:1}
+.big small{font-size:16px;font-weight:400;color:var(--mute);letter-spacing:0;margin-left:6px}
+.sub{color:var(--mute);margin-top:6px}
+.bar{height:12px;background:var(--track);border-radius:6px;margin-top:14px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ok);border-radius:6px;transition:width .25s}
+.bar.over i{background:var(--over)}
+.add{display:flex;gap:8px;flex-wrap:wrap}
+.add input{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:11px 12px;min-width:0}
+.add .n{flex:1 1 100%}.add .c{flex:1}
+.add button{font:inherit;font-weight:600;background:var(--ok);color:#fff;border:0;border-radius:10px;padding:11px 20px;cursor:pointer}
+:root:not([data-theme="light"]) .add button{color:#0d1513}
+.quick{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.quick button{border:1px solid var(--line);background:none;color:var(--mute);border-radius:99px;padding:5px 12px;font:inherit;font-size:14px;cursor:pointer}
+ul{list-style:none;margin:0;padding:0}
+li{display:flex;align-items:center;gap:10px;padding:11px 0;border-top:1px solid var(--line)}
+li:first-child{border-top:0}
+li span:first-child{flex:1;overflow-wrap:anywhere}
+li em{font-style:normal;font-weight:600}
+li button{border:0;background:none;color:var(--mute);font-size:20px;cursor:pointer;padding:0 4px}
+.empty{color:var(--mute);text-align:center;padding:8px 0}
+.ml{max-height:240px;overflow-y:auto}
+li button.p{color:var(--ok);font-size:24px;font-weight:600}
+.chart{display:flex;align-items:flex-end;gap:4px;height:170px;position:relative;margin-top:8px}
+.chart.m{gap:2px}
+.col{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;cursor:pointer;border:0;background:none;padding:0;color:var(--mute);font:inherit;font-size:12px;min-width:0}
+.col i{display:block;width:100%;background:var(--ok);border-radius:4px 4px 0 0;min-height:2px}
+.col i.over{background:var(--over)}
+.col i.none{background:var(--track)}
+.col span{margin-top:4px;height:16px}
+.chart.m .col span{font-size:9px}
+.goal{position:absolute;left:0;right:0;border-top:1px dashed var(--mute);pointer-events:none}
+.stats{display:flex;gap:10px}
+.stats div{flex:1}
+.stats b{display:block;font-size:24px;font-weight:800;letter-spacing:-.02em}
+.stats span{color:var(--mute);font-size:13px}
+.set{display:flex;align-items:center;justify-content:space-between;gap:10px;color:var(--mute)}
+.set input{width:96px;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px;text-align:right}
+.note{color:var(--mute);font-size:12px;text-align:center;margin-top:8px}
+button:focus-visible,input:focus-visible{outline:2px solid var(--ok);outline-offset:2px}
+</style>
+</head>
+<body>
+<main>
+  <div class="tabs" id="tabs">
+    <button data-v="day" class="on">Day</button><button data-v="week">Week</button><button data-v="month">Month</button>
+  </div>
+  <div id="app"></div>
+  <div class="note" id="note"></div>
+  <div class="note"><button id="bk" type="button">Back up</button> <label>Restore: <input id="rsf" type="file" accept=".json,application/json"></label></div>
+  <div class="note">v8</div>
+</main>
+<script>
+(function(){
+var LS="calorie-tracker-v1";
+var S={goal:2000,days:{},burn:{},meals:[],deficit:350,base:2511},view="day",cur=iso(new Date());
+var $=function(id){return document.getElementById(id)};
+function iso(d){var m=d.getMonth()+1,x=d.getDate();return d.getFullYear()+"-"+(m<10?"0":"")+m+"-"+(x<10?"0":"")+x}
+function parse(s){var p=s.split("-");return new Date(+p[0],+p[1]-1,+p[2])}
+function addDays(s,n){var d=parse(s);d.setDate(d.getDate()+n);return iso(d)}
+function total(s){return (S.days[s]||[]).reduce(function(a,e){return a+e.c},0)}
+function burnOf(s){var b=S.burn&&S.burn[s];return b?(+b.r||0)+(+b.a||0):0}
+function tgt(s){return (burnOf(s)||S.base)-S.deficit}
+function fmt(n){return Math.round(n).toLocaleString("en-US")}
+function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function label(s){var t=iso(new Date());if(s===t)return"Today";if(s===addDays(t,-1))return"Yesterday";return parse(s).toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"})}
+function weekStart(s){var d=parse(s),w=(d.getDay()+6)%7;return addDays(s,-w)}
+
+function persist(){
+  try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}
+}
+try{var raw=localStorage.getItem(LS);if(raw){var p=JSON.parse(raw);if(p&&p.days){S=p;S.burn=S.burn||{};S.meals=S.meals||[];if(S.deficit==null)S.deficit=350;S.base=S.base||2511}}}catch(e){}
+
+function bar(t,g){var pct=Math.min(100,t/g*100);return '<div class="bar'+(t>g?' over':'')+'"><i style="width:'+pct+'%"></i></div>'}
+
+function dayView(){
+  var t=total(cur),g=tgt(cur),left=g-t,es=S.days[cur]||[],bn=S.burn[cur]||{},bo=burnOf(cur),def=(bo||S.base)-t;
+  var h='<div class="nav"><button data-go="-1" aria-label="Previous day">‹</button><b>'+label(cur)+'</b><button data-go="1" aria-label="Next day">›</button></div>';
+  h+='<div class="card"><div class="big">'+fmt(t)+'<small>of '+fmt(g)+' kcal</small></div>'+bar(t,g)+
+     '<div class="sub">'+(left>=0?fmt(left)+' left':fmt(-left)+' over target')+'</div><div class="sub">Burned '+fmt(bo||S.base)+(bo?'':' (estimate)')+' · deficit '+fmt(def)+'</div></div>';
+  h+='<div class="card"><div class="add"><input class="n" id="nm" placeholder="What did you eat? (optional)" maxlength="60"><input class="c" id="kc" type="number" inputmode="numeric" min="0" placeholder="Calories"><button id="addb">Add</button></div><div class="quick"><button id="savem">☆ Save as a My meal</button></div>';
+  
+  
+  h+='</div>'+mealsCard()+'<div class="card">';
+  h+=es.length?'<ul>'+es.map(function(e){return '<li><span>'+esc(e.n||"Food")+'</span><em>'+fmt(e.c)+'</em><button data-sv="'+e.id+'" aria-label="Save as My meal">☆</button><button data-del="'+e.id+'" aria-label="Delete">×</button></li>'}).join("")+'</ul>':'<div class="empty">Nothing logged for this day yet.</div>';
+  h+='</div><div class="card"><div class="sub" style="margin:0 0 8px">Calories burned today</div><div class="add"><input class="c" id="rs" type="number" inputmode="numeric" min="0" placeholder="Resting" value="'+(bn.r||'')+'"><input class="c" id="ac" type="number" inputmode="numeric" min="0" placeholder="Active" value="'+(bn.a||'')+'"></div></div><div class="card set"><label for="def">Daily deficit (kcal)</label><input id="def" type="number" inputmode="numeric" value="'+S.deficit+'"></div><div class="card set"><label for="base">Average burn if not entered</label><input id="base" type="number" inputmode="numeric" value="'+S.base+'"></div>';
+  return h;
+}
+function mealsCard(){
+  var m=S.meals||[],h='<div class="card"><div class="sub" style="margin:0 0 8px">My meals</div>';
+  h+=m.length?'<ul class="ml">'+m.map(function(x){return '<li><span>'+esc(x.n)+'</span><em>'+fmt(x.c)+'</em><button class="p" data-m="'+x.id+'" aria-label="Log this meal">+</button><button data-dm="'+x.id+'" aria-label="Remove from My meals">×</button></li>'}).join("")+'</ul>':'<div class="empty">Save a meal with ☆ and it will show up here for one-tap logging.</div>';
+  return h+'</div>';
+}
+function saveMeal(n,c){
+  S.meals=S.meals||[];var k=n.toLowerCase(),f=S.meals.filter(function(x){return x.n.toLowerCase()===k})[0];
+  if(f)f.c=c;else S.meals.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),n:n,c:c});
+  S.meals.sort(function(a,b){return a.n.localeCompare(b.n)});persist();render();
+}
+var quickList=[];
+function recent(){
+  var seen={},out=[],ks=Object.keys(S.days).sort().reverse();
+  for(var i=0;i<ks.length&&out.length<4;i++){S.days[ks[i]].slice().reverse().forEach(function(e){var k=(e.n||"")+"|"+e.c;if(e.n&&!seen[k]&&out.length<4){seen[k]=1;out.push(e)}})}
+  quickList=out;return out;
+}
+
+function stats(days){
+  var logged=days.filter(function(d){return total(d)>0}),sum=logged.reduce(function(a,d){return a+total(d)},0),df=logged.reduce(function(a,d){return a+((burnOf(d)||S.base)-total(d))},0);
+  return '<div class="card stats"><div><b>'+(logged.length?fmt(sum/logged.length):"–")+'</b><span>daily average</span></div><div><b>'+(logged.length?fmt(df/logged.length):"–")+'</b><span>avg deficit</span></div><div><b>'+(df/7700).toFixed(1)+'</b><span>est. kg lost</span></div><div><b>'+logged.length+'/'+days.length+'</b><span>days logged</span></div></div>';
+}
+function chart(days,cls,lab){
+  var gl=days.reduce(function(a,d){return a+tgt(d)},0)/days.length,mx=Math.max(gl*1.15,Math.max.apply(null,days.map(total)));
+  var h='<div class="card"><div class="chart '+cls+'"><div class="goal" style="bottom:calc(('+(gl/mx*100)+'% * 1) + 0px)"></div>';
+  days.forEach(function(d){var t=total(d);h+='<button class="col" data-day="'+d+'" aria-label="'+label(d)+': '+fmt(t)+' kcal"><i class="'+(t===0?'none':t>tgt(d)?'over':'')+'" style="height:'+(t/mx*85)+'%"></i><span>'+lab(d)+'</span></button>'});
+  return h+'</div><div class="sub">Dashed line is your average target (burn minus deficit). Tap a bar to open that day.</div></div>';
+}
+function weekView(){
+  var s=weekStart(cur),days=[];for(var i=0;i<7;i++)days.push(addDays(s,i));
+  var rng=parse(days[0]).toLocaleDateString("en-US",{month:"short",day:"numeric"})+" – "+parse(days[6]).toLocaleDateString("en-US",{month:"short",day:"numeric"});
+  return '<div class="nav"><button data-go="-7" aria-label="Previous week">‹</button><b>'+rng+'</b><button data-go="7" aria-label="Next week">›</button></div>'+stats(days)+chart(days,"",function(d){return parse(d).toLocaleDateString("en-US",{weekday:"narrow"})});
+}
+function monthView(){
+  var d0=parse(cur),y=d0.getFullYear(),m=d0.getMonth(),n=new Date(y,m+1,0).getDate(),days=[];
+  for(var i=1;i<=n;i++)days.push(iso(new Date(y,m,i)));
+  return '<div class="nav"><button data-mo="-1" aria-label="Previous month">‹</button><b>'+d0.toLocaleDateString("en-US",{month:"long",year:"numeric"})+'</b><button data-mo="1" aria-label="Next month">›</button></div>'+stats(days)+chart(days,"m",function(d){var x=+d.slice(8);return x%5===1||x===n?x:""});
+}
+
+function render(){
+  var a=$("app");
+  a.innerHTML=view==="day"?dayView():view==="week"?weekView():monthView();
+  Array.prototype.forEach.call($("tabs").children,function(b){b.classList.toggle("on",b.dataset.v===view)});
+}
+function add(n,c){
+  c=Math.round(+c);if(!(c>0))return;
+  (S.days[cur]=S.days[cur]||[]).push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),n:(n||"").trim(),c:c});
+  persist();render();
+}
+var lastAdd=0;
+function doAdd(){lastAdd=Date.now();var k=$("kc");try{var cv=Math.round(+k.value);if(!(cv>0)){k.placeholder="Enter calories!";k.style.borderColor="var(--over)";$("note").textContent="Enter a calorie amount first, then tap Add.";return}$("note").textContent="";add($("nm").value,cv)}catch(er){$("note").textContent="Error: "+er.message;return}k=$("kc");if(k)k.focus()}
+function doSave(){lastAdd=Date.now();var nm=$("nm"),kc=$("kc"),n=nm.value.trim(),c=Math.round(+kc.value);
+  if(!n||!(c>0)){var b=$("savem");if(b){var o=b.textContent;b.textContent="Type a name and calories first";setTimeout(function(){b.textContent=o},2200)}return}
+  saveMeal(n,c);$("nm").value=n;$("kc").value=c}
+$("app").addEventListener("pointerdown",function(e){if(e.target.closest("#addb")){e.preventDefault();doAdd()}else if(e.target.closest("#savem")){e.preventDefault();doSave()}});
+$("tabs").addEventListener("click",function(e){var v=e.target.dataset.v;if(v){view=v;render()}});
+$("app").addEventListener("click",function(e){
+  var t=e.target.closest("button");if(!t)return;
+  if(t.id==="addb"){if(Date.now()-lastAdd<800)return;doAdd();return}
+  if(t.id==="savem"){if(Date.now()-lastAdd<800)return;doSave();return}
+  if(t.dataset.go)cur=addDays(cur,+t.dataset.go);
+  else if(t.dataset.mo){var d=parse(cur);d.setDate(1);d.setMonth(d.getMonth()+(+t.dataset.mo));cur=iso(d)}
+  else if(t.dataset.day){cur=t.dataset.day;view="day"}
+  else if(t.dataset.del){S.days[cur]=(S.days[cur]||[]).filter(function(x){return x.id!==t.dataset.del});if(!S.days[cur].length)delete S.days[cur];persist()}
+  else if(t.dataset.q){var r=quickList[+t.dataset.q];add(r.n,r.c);return}
+  else if(t.dataset.m){var mm=(S.meals||[]).filter(function(x){return x.id===t.dataset.m})[0];if(mm)add(mm.n,mm.c);return}
+  else if(t.dataset.dm){S.meals=(S.meals||[]).filter(function(x){return x.id!==t.dataset.dm});persist()}
+  else if(t.dataset.sv){var ee=(S.days[cur]||[]).filter(function(x){return x.id===t.dataset.sv})[0];if(ee)saveMeal(ee.n||("Meal "+ee.c),ee.c);return}
+  else return;
+  render();
+});
+$("app").addEventListener("keydown",function(e){if(e.key==="Enter"&&(e.target.id==="nm"||e.target.id==="kc")){add($("nm").value,$("kc").value)}});
+function patchSummary(){var d=document.createElement("div");d.innerHTML=dayView();var nc=d.querySelectorAll(".card")[0],oc=$("app").querySelectorAll(".card")[0];if(nc&&oc)oc.innerHTML=nc.innerHTML}
+$("app").addEventListener("change",function(e){var i=e.target.id,v=Math.round(+e.target.value);
+  if(i==="def"){if(v>=0){S.deficit=v;persist();patchSummary()}}
+  else if(i==="base"){if(v>0){S.base=v;persist();patchSummary()}}
+  else if(i==="rs"||i==="ac"){var b=S.burn[cur]=S.burn[cur]||{r:0,a:0};b[i==="rs"?"r":"a"]=v>0?v:0;persist();patchSummary()}
+});
+render();
+
+// Backup and restore
+$("bk").onclick=function(){var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:"application/json"}));a.download="calorie-backup-"+iso(new Date())+".json";document.body.appendChild(a);a.click();a.remove()};
+$("rsf").onchange=function(){var f=this.files[0],el=this;if(!f)return;var r=new FileReader();r.onload=function(){try{var d=JSON.parse(r.result);if(!d||!d.days)throw 0;if(!confirm("Replace everything in the tracker with this backup?"))return;S={goal:2000,days:d.days,burn:d.burn||{},meals:d.meals||[],deficit:d.deficit==null?350:d.deficit,base:d.base||2511};persist();render();$("note").textContent="Backup restored."}catch(e){$("note").textContent="That file isn\u2019t a tracker backup."}el.value=""};r.readAsText(f)};
+})();
+</script>
+</body>
+</html>
